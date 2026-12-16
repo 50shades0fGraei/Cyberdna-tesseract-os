@@ -1,0 +1,93 @@
+{
+  "name": "codemap-os",
+  "version": "1.0.0",
+  "description": "CodemapOS - Function-driven Operating System Layer",
+  "main": "electron/main.js",
+  "homepage": "./",
+  "author": "Randall James Lujan",
+  "license": "Proprietary",
+  "scripts": {
+    "dev": "concurrently \"npm run react-dev\" \"npm run electron-dev\"",
+    "react-dev": "react-scripts start",
+    "react-build": "react-scripts build",
+    "electron-dev": "wait-on http://localhost:3000 && electron .",
+    "electron-build": "npm run react-build && electron-builder",
+    "electron-build-win": "npm run react-build && electron-builder --win --publish never",
+    "electron-build-all": "npm run react-build && electron-builder -mwl",
+    "release": "npm run react-build && electron-builder --publish always",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "test": "react-scripts test --watchAll=false"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "axios": "^1.6.0",
+    "electron-updater": "^6.1.0",
+    "electron-store": "^8.1.0"
+  },
+  "devDependencies": {
+    "react-scripts": "5.0.1",
+    "electron": "27.3.11",
+    "electron-builder": "^24.6.0",
+    "electron-notarize": "^1.2.2",
+    "concurrently": "^8.2.0",
+    "wait-on": "^7.0.1",
+    "@types/node": "^24.9.2",
+    "typescript": "^5.0.0"
+  },
+  "build": {
+    "appId": "com.codemap.os",
+    "productName": "CodemapOS",
+    "extends": null,
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "files": [
+      "build/**/*",
+      "electron/**/*",
+      "python/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "msi",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CodemapOS"
+    },
+    "msi": {},
+    "mac": {
+      "target": ["dmg", "zip"],
+      "hardenedRuntime": true,
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist"
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "50shades0fgraei",
+      "repo": "Cyberdna-tesseract-os"
+    }
+  }
+}
