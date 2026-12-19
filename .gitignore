@@ -69,5 +69,6 @@ cert.pfx
 # Docker
 .dockerignore
 
-# CI/CD
-.github/workflows/
+# CI/CD: ignore generated workflow cache data, but track source workflows
+.github/workflows/*cache*
+.github/workflows/*.tmp

@@ -1,0 +1,89 @@
+name: CodemapOS trusted distribution builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".gitignore"
+      - "src/**"
+      - "public/**"
+      - "electron/**"
+      - "python/**"
+      - ".github/workflows/distribution-builds.yml"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux desktop packages (GNOME-compatible)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run react-build
+      - name: Build Linux packages
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Create SHA-256 manifest
+        shell: bash
+        run: cd dist && sha256sum *.AppImage *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodemapOS-Linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish tagged release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
+
+  windows:
+    name: Windows desktop installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run react-build
+      - name: Build Windows NSIS installer
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Create SHA-256 manifest
+        shell: pwsh
+        run: Get-FileHash dist/*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } | Set-Content dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodemapOS-Windows
+          path: |
+            dist/*.exe
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish tagged release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
